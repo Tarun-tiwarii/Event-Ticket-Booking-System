@@ -27,6 +27,17 @@ const schemaStatements = [
     seatsAvailable INTEGER NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
   )`,
+  `CREATE TABLE IF NOT EXISTS bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL,
+    eventId INTEGER NOT NULL,
+    tickets INTEGER NOT NULL,
+    totalPrice REAL NOT NULL,
+    bookedAt TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'confirmed',
+    FOREIGN KEY (userId) REFERENCES users(id),
+    FOREIGN KEY (eventId) REFERENCES events(id)
+  )`,
 ];
 
 /**
@@ -103,6 +114,29 @@ async function all(sql, params = []) {
   });
 }
 
+let txQueue = Promise.resolve();
+
+/**
+ * Run an async callback inside a serialized SQLite transaction.
+ */
+async function withTransaction(work) {
+  const execute = async () => {
+    await run('BEGIN IMMEDIATE');
+    try {
+      const result = await work();
+      await run('COMMIT');
+      return result;
+    } catch (err) {
+      await run('ROLLBACK').catch(() => {});
+      throw err;
+    }
+  };
+
+  const next = txQueue.then(execute, execute);
+  txQueue = next.catch(() => {});
+  return next;
+}
+
 /**
  * Close the SQLite database connection cleanly.
  */
@@ -126,5 +160,6 @@ module.exports = {
   run,
   get,
   all,
+  withTransaction,
   close,
 };
