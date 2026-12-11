@@ -6,30 +6,52 @@ const dbPath = path.join(__dirname, '..', dbFileName);
 
 const db = new sqlite3.Database(dbPath);
 
+const schemaStatements = [
+  'PRAGMA foreign_keys = ON',
+  `CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'user',
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+  `CREATE TABLE IF NOT EXISTS events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    eventCode TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    venue TEXT NOT NULL,
+    category TEXT NOT NULL,
+    dateTime TEXT NOT NULL,
+    ticketPrice REAL NOT NULL,
+    seatsAvailable INTEGER NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+  )`,
+];
+
 /**
  * Initialize database schema and pragmas once on startup.
  * All promisified helpers await this promise to avoid startup race conditions.
  */
 const ready = new Promise((resolve, reject) => {
   db.serialize(() => {
-    db.run('PRAGMA foreign_keys = ON');
-    db.run(
-      `CREATE TABLE IF NOT EXISTS users (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        email TEXT NOT NULL UNIQUE,
-        password TEXT NOT NULL,
-        role TEXT NOT NULL DEFAULT 'user',
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-      )`,
-      (err) => {
+    let settled = false;
+    schemaStatements.forEach((sql, index) => {
+      db.run(sql, (err) => {
+        if (settled) {
+          return;
+        }
         if (err) {
+          settled = true;
           reject(err);
           return;
         }
-        resolve();
-      }
-    );
+        if (index === schemaStatements.length - 1) {
+          settled = true;
+          resolve();
+        }
+      });
+    });
   });
 });
 
