@@ -1,10 +1,22 @@
 const request = require('supertest');
+const jwt = require('jsonwebtoken');
 const app = require('../src/app');
+const { run, close } = require('../src/db');
+const { JWT_SECRET } = require('../src/config');
+const { authenticate, requireAdmin } = require('../src/middleware/auth');
 
 const uniqueEmail = (prefix) =>
   `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}@example.com`;
 
 describe('Auth API', () => {
+  beforeEach(async () => {
+    await run('DELETE FROM users');
+  });
+
+  afterAll(async () => {
+    await close();
+  });
+
   describe('POST /api/auth/register', () => {
     it('returns 201 with user object excluding password', async () => {
       const email = uniqueEmail('register');
@@ -114,6 +126,57 @@ describe('Auth API', () => {
         });
 
       expect(loginRes.status).toBe(401);
+    });
+  });
+
+  describe('Auth middleware', () => {
+    const createMockRes = () => {
+      const res = {};
+      res.status = jest.fn().mockReturnValue(res);
+      res.json = jest.fn().mockReturnValue(res);
+      return res;
+    };
+
+    it('rejects missing or invalid JWT in authenticate', () => {
+      const missingReq = { headers: {} };
+      const missingRes = createMockRes();
+      const next = jest.fn();
+
+      authenticate(missingReq, missingRes, next);
+      expect(missingRes.status).toHaveBeenCalledWith(401);
+      expect(next).not.toHaveBeenCalled();
+
+      const invalidReq = { headers: { authorization: 'Bearer invalid.token.value' } };
+      const invalidRes = createMockRes();
+      authenticate(invalidReq, invalidRes, next);
+      expect(invalidRes.status).toHaveBeenCalledWith(401);
+      expect(next).not.toHaveBeenCalled();
+    });
+
+    it('attaches decoded user to req.user for a valid JWT', () => {
+      const token = jwt.sign({ id: 1, email: 'admin@example.com', role: 'admin' }, JWT_SECRET);
+      const req = { headers: { authorization: `Bearer ${token}` } };
+      const res = createMockRes();
+      const next = jest.fn();
+
+      authenticate(req, res, next);
+      expect(next).toHaveBeenCalledTimes(1);
+      expect(req.user).toMatchObject({ id: 1, email: 'admin@example.com', role: 'admin' });
+    });
+
+    it('enforces admin role in requireAdmin', () => {
+      const userReq = { user: { id: 2, role: 'user' } };
+      const userRes = createMockRes();
+      const next = jest.fn();
+
+      requireAdmin(userReq, userRes, next);
+      expect(userRes.status).toHaveBeenCalledWith(403);
+      expect(next).not.toHaveBeenCalled();
+
+      const adminReq = { user: { id: 1, role: 'admin' } };
+      const adminRes = createMockRes();
+      requireAdmin(adminReq, adminRes, next);
+      expect(next).toHaveBeenCalledTimes(1);
     });
   });
 });
