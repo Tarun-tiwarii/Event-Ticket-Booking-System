@@ -3,9 +3,9 @@ const { run, get, all } = require('../db');
 const EVENT_COLUMNS =
   'id, eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable, created_at';
 
-/**
- * Data-access repository for events, encapsulating SQL queries and filtering logic.
- */
+
+ // Data-access repository for events, encapsulating sql queries and filtering logic.
+
 async function findById(id) {
   return get(`SELECT ${EVENT_COLUMNS} FROM events WHERE id = ?`, [id]);
 }
@@ -93,6 +93,7 @@ async function updateEventById(id, updates) {
 async function deleteEventById(id) {
   return run('DELETE FROM events WHERE id = ?', [id]);
 }
+
 
 module.exports = {
   findById,

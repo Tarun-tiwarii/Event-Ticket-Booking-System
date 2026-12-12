@@ -6,6 +6,7 @@ const { JWT_SECRET, JWT_EXPIRES_IN } = require('../config');
 
 const router = express.Router();
 const SALT_ROUNDS = 10;
+const ALLOWED_ROLES = new Set(['user', 'admin']);
 
 function isNonEmptyString(value) {
   return typeof value === 'string' && value.trim().length > 0;
@@ -17,10 +18,15 @@ function normalizeEmail(email) {
 
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password } = req.body || {};
+    const { name, email, password, role: requestedRole } = req.body || {};
 
     if (!isNonEmptyString(name) || !isNonEmptyString(email) || !isNonEmptyString(password)) {
       return res.status(400).json({ error: 'Name, email, and password are required' });
+    }
+
+    const role = requestedRole === undefined ? 'user' : String(requestedRole).trim().toLowerCase();
+    if (!ALLOWED_ROLES.has(role)) {
+      return res.status(400).json({ error: 'Role must be user or admin' });
     }
 
     const normalizedName = name.trim();
@@ -32,7 +38,6 @@ router.post('/register', async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, SALT_ROUNDS);
-    const role = 'user';
 
     const result = await run(
       'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
