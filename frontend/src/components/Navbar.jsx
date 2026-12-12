@@ -1,19 +1,50 @@
-import { LogOut, ShieldCheck, Ticket, User } from 'lucide-react';
+import { Calendar, LayoutDashboard, LogOut, ShieldCheck, Ticket, User } from 'lucide-react';
 
-export default function Navbar({ user, onLogout }) {
+export default function Navbar({ user, activeTab, onSelectTab, onLogout }) {
   const isAdmin = user?.role === 'admin';
+
+  const navItems = [
+    { id: 'events', label: 'Events', icon: Calendar },
+    { id: 'bookings', label: 'My Bookings', icon: Ticket },
+    ...(isAdmin ? [{ id: 'admin', label: 'Admin Panel', icon: LayoutDashboard }] : []),
+  ];
 
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-            <Ticket className="h-5 w-5" />
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+              <Ticket className="h-5 w-5" />
+            </div>
+            <div>
+              <span className="text-lg font-bold tracking-tight text-slate-900">EventPass</span>
+              <p className="hidden text-xs text-slate-500 sm:block">Discover &amp; book live experiences</p>
+            </div>
           </div>
-          <div>
-            <span className="text-lg font-bold tracking-tight text-slate-900">EventPass</span>
-            <p className="hidden text-xs text-slate-500 sm:block">Discover &amp; book live experiences</p>
-          </div>
+
+          {user && (
+            <nav aria-label="Primary navigation" className="hidden items-center gap-1 md:flex">
+              {navItems.map(({ id, label, icon: Icon }) => {
+                const isActive = activeTab === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    onClick={() => onSelectTab(id)}
+                    className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-semibold transition ${
+                      isActive
+                        ? 'bg-indigo-50 text-indigo-700'
+                        : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    <span>{label}</span>
+                  </button>
+                );
+              })}
+            </nav>
+          )}
         </div>
 
         {user && (
@@ -49,6 +80,32 @@ export default function Navbar({ user, onLogout }) {
           </div>
         )}
       </div>
+
+      {user && (
+        <nav
+          aria-label="Mobile navigation"
+          className="flex items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 py-2 md:hidden"
+        >
+          {navItems.map(({ id, label, icon: Icon }) => {
+            const isActive = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onSelectTab(id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  isActive
+                    ? 'bg-indigo-50 text-indigo-700'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
     </header>
   );
 }

@@ -95,3 +95,45 @@ export async function bookEventTickets(eventId, tickets) {
   });
   return data.booking;
 }
+
+export async function fetchMyBookings() {
+  const data = await request('/bookings/me');
+  return data.bookings || [];
+}
+
+export async function cancelBooking(bookingId) {
+  const data = await request(`/bookings/${bookingId}/cancel`, {
+    method: 'POST',
+  });
+  return data.booking;
+}
+
+export async function createEvent(eventData) {
+  const data = await request('/events', {
+    method: 'POST',
+    body: JSON.stringify(eventData),
+  });
+  return data.event;
+}
+
+export async function updateEvent(eventId, eventData) {
+  const data = await request(`/events/${eventId}`, {
+    method: 'PUT',
+    body: JSON.stringify(eventData),
+  });
+  return data.event;
+}
+
+export async function deleteEvent(eventId) {
+  return request(`/events/${eventId}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function addEventSeats(eventId, seats) {
+  const data = await request(`/events/${eventId}/add-seats`, {
+    method: 'POST',
+    body: JSON.stringify({ seats }),
+  });
+  return data.event;
+}
