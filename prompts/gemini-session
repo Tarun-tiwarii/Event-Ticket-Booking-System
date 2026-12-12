@@ -1,0 +1,93 @@
+Now open your Event-Ticket-Booking-System folder in Google Antigravity and paste Prompt 1 (RED — Failing Auth Tests):
+Create backend/src/app.js (an empty Express app with cors and express.json(), exported without starting a server) and backend/tests/auth.test.js with Jest + Supertest tests for:
+1. POST /api/auth/register (returns 201 with user object excluding password, 400 if required fields are missing, 409 if email already exists).
+2. POST /api/auth/login (returns 200 with a JWT token and user role, 401 if password is wrong).
+Do NOT write any route handlers or database code yet—only the failing tests.
+(Remember: never compact or edit your Antigravity chat history—save the raw session in prompts/ before Sunday 10:00 PM!)
+Paste Prompt 1 into Google Antigravity and reply "done" once it creates app.js and auth.test.js—then I'll give you the next command to verify the failing test (Red) and commit it!
+Try without personalization
+See
+11 December 2026
+Awesome—Antigravity created app.js and auth.test.js cleanly, and even verified the expected Red failure (6 failed, 6 total with HTTP 404)!
+Now let's commit this RED step to Git with Incubyte's required co-author trailer (one command at a time).
+First, run Command 1 in your terminal (make sure you are in the root Event-Ticket-Booking-System folder):
+powershell
+git add .
+Use code with caution.
+Run git add . in your root project folder and reply "done" for the Red commit command!
+Try without personalization
+See
+11 December 2026
+Awesome! Now run this single RED commit command (with Incubyte's required Co-authored-by trailer):
+powershell
+git commit -m "test: add failing tests for user registration and login`n`nCo-authored-by: Google Antigravity <antigravity@https://github.com>"
+Use code with caution.
+Run that git commit command and reply "done"—then we'll move right to Prompt 2 (GREEN) in Google Antigravity!
+Try without personalization
+Done
+8:49 PM
+Awesome—your first RED commit is officially logged in Git!
+Now let's move to Prompt 2 (GREEN — Auth Implementation + JWT Middleware). Copy and paste this exact prompt into Google Antigravity:
+Implement SQLite database setup in backend/src/db.js (using a real file database.sqlite, and test.sqlite when NODE_ENV=test), POST /api/auth/register and POST /api/auth/login in backend/src/routes/auth.js using bcryptjs and jsonwebtoken, and JWT authentication + requireAdmin role middleware in backend/src/middleware/auth.js so all tests in backend/tests/auth.test.js pass. Clean up the users table in beforeEach inside auth.test.js.
+(Tip: Also check git log -1 later to verify that PowerShell's `n`n created two real newlines before Co-authored-by:—if it printed literal `n, we can format multi-line commit messages cleanly using multiple -m flags like git commit -m "title" -m "Co-authored-by: ..."!)
+Paste Prompt 2 into Google Antigravity and reply "done" once all 6 tests in auth.test.js pass (Green)!
+Try without personalization
+See
+8:52 PM
+Awesome—Antigravity got all 9 auth tests passing (9 passed, 9 total) and even created test.sqlite cleanly!
+Now let's commit this GREEN step to Git (using two separate -m flags so PowerShell creates a clean blank line before Co-authored-by: automatically).
+First, run Command 1 in your terminal:
+powershell
+git add .
+Use code with caution.
+Run git add . and reply "done" for the Green commit command!
+Try without personalization
+Done
+8:52 PM
+Awesome! Now run this single GREEN commit command (using two -m flags so Git formats the blank line before Co-authored-by: cleanly):
+powershell
+git commit -m "feat: implement user registration, login with JWT, and auth middleware" -m "Co-authored-by: Google Antigravity <antigravity@https://github.com>"
+Use code with caution.
+Run that git commit command and reply "done"—then we'll move right to Phase 2 (Events CRUD & Search)!
+Try without personalization
+Done
+8:55 PM
+Awesome—Phase 1 (Auth & JWT Middleware) is completely green and committed!
+Now let's move to Phase 2: Events CRUD & Search using the exact same RED → GREEN workflow.
+
+Paste Prompt 3 Into Google Antigravity (RED — Events Tests)
+
+In backend/tests/events.test.js, write Jest + Supertest tests for protected event endpoints:
+1. POST /api/events (Admin only; returns 403 for normal users; requires unique eventCode, name, venue, category, dateTime, ticketPrice, seatsAvailable; rejects duplicate eventCode with 400 or 409).
+2. GET /api/events (returns only upcoming events where dateTime is in the future).
+3. GET /api/events/search (supports optional query params: name, venue, category, startDate, endDate, minPrice, maxPrice).
+4. PUT /api/events/:id (Admin only; updates event details and rejects duplicate eventCode).
+5. DELETE /api/events/:id (Admin only; deletes an event).
+Do NOT implement the event routes or database table yet—only write the failing tests.
+Paste Prompt 3 into Google Antigravity and reply "done" once it creates events.test.js and verifies the Red test failure!
+Try without personalization
+See
+8:58 PM
+Awesome—events.test.js is written and confirmed failing (16 failed with HTTP 404, while auth.test.js still passes all 9 tests)!
+Now let's commit this RED step to Git (one command at a time).
+Run Command 1 in your terminal:
+powershell
+git add .
+
+Use code with caution.
+Run git add . and reply "done" for the Red commit command!
+Try without personalization
+Done
+8:58 PM
+Awesome! Now run this single RED commit command (using the clean GitHub noreply email format):
+powershell
+git commit -m "test: add failing tests for events CRUD and search endpoints" -m "Co-authored-by: Google Antigravity <antigravity@https://github.com>"
+Use code with caution.
+Run that git commit command and reply "done"—then we'll move right to Prompt 4 (GREEN) in Google Antigravity!
+Try without personalization
+Done
+8:59 PM
+Awesome—your Phase 2 RED commit is cleanly logged in Git!
+Now paste Prompt 4 (GREEN — Events Implementation) into Google Antigravity:
+Create the events table in backend/src/db.js (with id, eventCode UNIQUE, name, venue, category, dateTime, ticketPrice, seatsAvailable) and implement all protected /api/events routes in backend/src/routes/events.js (registered in backend/src/app.js before /api/events/:id so /api/events/search matches properly). Follow SOLID principles, enforce Admin-only checks on POST/PUT/DELETE, reject duplicate eventCode, and return only upcoming events on GET /api/events so all tests in backend/tests/events.test.js and backend/tests/auth.test.js pass.
+Paste Prompt 4 into Google Antigravity and reply "done" once all events.test.js and auth.test.js tests pass (Green)!
